@@ -36,8 +36,11 @@ let draggedItemId = null;
 let map = null;
 let directionsService = null;
 let directionsRenderer = null;
+let transitRenderers = [];
 let markers = [];
 let mapReady = false;
+let travelMode = "DRIVING";
+let routeRequestId = 0;
 
 function showMapMessage(message) {
   const mapBox = document.getElementById("map");
@@ -105,15 +108,34 @@ function render(){
   $("emptyDay").classList.toggle("hidden",day.items.length>0);
   $("attractionList").classList.toggle("hidden",day.items.length===0);
   $("mapCount").textContent=`目前 ${day.items.length} 個景點`;
+  $("addDayBtn").disabled=trip.days.length>=30;
+  $("removeDayBtn").disabled=trip.days.length<=1;
+  $("travelModeSelect").value=travelMode;
   renderMap();
-  requestAnimationFrame(() => map.invalidateSize());
+}
+
+function clearRouteDisplay(){
+  routeRequestId++;
+  if(directionsRenderer) directionsRenderer.set("directions",null);
+  transitRenderers.forEach(renderer=>renderer.setMap(null));
+  transitRenderers=[];
+  $("routeDuration").textContent="尚未顯示路線";
+}
+
+function formatDuration(seconds){
+  const totalMinutes=Math.max(1,Math.round(seconds/60));
+  const hours=Math.floor(totalMinutes/60);
+  const minutes=totalMinutes%60;
+  if(hours&&minutes)return `約 ${hours} 小時 ${minutes} 分鐘`;
+  if(hours)return `約 ${hours} 小時`;
+  return `約 ${minutes} 分鐘`;
 }
 
 function renderMap(){
   if (!mapReady || !map) return;
   markers.forEach(marker => marker.setMap(null));
   markers = [];
-  directionsRenderer.set("directions", null);
+  clearRouteDisplay();
   const items = currentDay().items.map(i => favorite(i.favoriteId)).filter(Boolean);
   const bounds = new google.maps.LatLngBounds();
 
@@ -150,37 +172,91 @@ function renderMap(){
     map.setCenter({ lat: -43.8, lng: 170.5 });
     map.setZoom(5);
   }
-  if (showRoute && items.length > 1) drawRoute(items);
+
   $("routeBtn").textContent = showRoute ? "✓ 隱藏行程路線" : "⌁ 顯示行程路線";
+  $("routeBtn").disabled = items.length < 2;
+  $("routeGoogleBtn").disabled = items.length < 2;
+  if(showRoute && items.length > 1) drawRoute(items);
+  else $("routeDuration").textContent=items.length<2?"至少需要 2 個景點才能規劃路線。":"選擇交通方式並顯示路線";
 }
-function drawRoute(items) {
-  const origin = { lat: Number(items[0].lat), lng: Number(items[0].lng) };
-  const destination = { lat: Number(items[items.length - 1].lat), lng: Number(items[items.length - 1].lng) };
-  const waypoints = items.slice(1, -1).map(f => ({
-    location: { lat: Number(f.lat), lng: Number(f.lng) },
-    stopover: true
+
+function drawRoute(items){
+  const requestId=++routeRequestId;
+  $("routeDuration").textContent=travelMode==="DRIVING"?"正在規劃開車路線…":"正在搜尋大眾交通路線…";
+
+  if(travelMode==="DRIVING"){
+    const origin={lat:Number(items[0].lat),lng:Number(items[0].lng)};
+    const destination={lat:Number(items[items.length-1].lat),lng:Number(items[items.length-1].lng)};
+    const waypoints=items.slice(1,-1).map(f=>({location:{lat:Number(f.lat),lng:Number(f.lng)},stopover:true}));
+    directionsService.route({
+      origin,destination,waypoints,optimizeWaypoints:false,
+      travelMode:google.maps.TravelMode.DRIVING
+    },(result,status)=>{
+      if(requestId!==routeRequestId||!showRoute)return;
+      if(status==="OK"){
+        directionsRenderer.setDirections(result);
+        const legs=result.routes[0].legs;
+        const totalSeconds=legs.reduce((sum,leg)=>sum+(leg.duration?.value||0),0);
+        const bounds=new google.maps.LatLngBounds();
+        legs.forEach(leg=>{bounds.extend(leg.start_location);bounds.extend(leg.end_location);});
+        map.fitBounds(bounds,48);
+        $("routeDuration").textContent=`開車總移動時間：${formatDuration(totalSeconds)}`;
+      }else{
+        $("routeDuration").textContent="目前無法取得開車路線，請檢查景點位置或稍後再試。";
+      }
+    });
+    return;
+  }
+
+  // Transit directions do not support intermediate waypoints, so request each adjacent segment.
+  const segments=items.slice(0,-1).map((from,index)=>new Promise(resolve=>{
+    const to=items[index+1];
+    directionsService.route({
+      origin:{lat:Number(from.lat),lng:Number(from.lng)},
+      destination:{lat:Number(to.lat),lng:Number(to.lng)},
+      travelMode:google.maps.TravelMode.TRANSIT
+    },(result,status)=>resolve({result,status,from,to}));
   }));
-  directionsService.route({
-    origin,
-    destination,
-    waypoints,
-    optimizeWaypoints: false,
-    travelMode: google.maps.TravelMode.DRIVING
-  }, (result, status) => {
-    if (status === "OK") {
-      directionsRenderer.setDirections(result);
-      const bounds = new google.maps.LatLngBounds();
-      result.routes[0].legs.forEach(leg => {
+
+  Promise.all(segments).then(results=>{
+    if(requestId!==routeRequestId||!showRoute)return;
+    const failed=results.filter(segment=>segment.status!=="OK");
+    if(failed.length){
+      $("routeDuration").textContent="部分景點之間沒有可用的大眾交通路線，請調整景點或改用開車。";
+      return;
+    }
+    const bounds=new google.maps.LatLngBounds();
+    let totalSeconds=0;
+    results.forEach(segment=>{
+      const renderer=new google.maps.DirectionsRenderer({
+        map,suppressMarkers:true,
+        polylineOptions:{strokeColor:"#e28b45",strokeWeight:5,strokeOpacity:.9}
+      });
+      renderer.setDirections(segment.result);
+      transitRenderers.push(renderer);
+      segment.result.routes[0].legs.forEach(leg=>{
+        totalSeconds+=leg.duration?.value||0;
         bounds.extend(leg.start_location);
         bounds.extend(leg.end_location);
       });
-      map.fitBounds(bounds, 48);
-    } else {
-      showRoute = false;
-      $("routeBtn").textContent = "⌁ 顯示行程路線";
-      alert("Google Maps 暫時無法規劃這些景點之間的路線，請確認景點座標與 Directions API 設定。");
-    }
+    });
+    map.fitBounds(bounds,48);
+    $("routeDuration").textContent=`大眾交通總移動時間：${formatDuration(totalSeconds)}`;
   });
+}
+
+function openRouteInGoogleMaps(){
+  const items=currentDay().items.map(item=>favorite(item.favoriteId)).filter(Boolean);
+  if(items.length<2)return;
+  const point=f=>`${f.lat},${f.lng}`;
+  const params=new URLSearchParams({
+    api:"1",
+    origin:point(items[0]),
+    destination:point(items[items.length-1]),
+    travelmode:travelMode==="TRANSIT"?"transit":"driving"
+  });
+  if(items.length>2)params.set("waypoints",items.slice(1,-1).map(point).join("|"));
+  window.open("https://www.google.com/maps/dir/?"+params.toString(),"_blank","noopener,noreferrer");
 }
 
 function openTripDialog(edit=false){
@@ -245,10 +321,29 @@ $("addAttractionBtn").addEventListener("click",openFavoriteDialog);
 $("emptyAddBtn").addEventListener("click",openFavoriteDialog);
 $("confirmFavoritesBtn").addEventListener("click",addSelectedFavorites);
 $("addDayBtn").addEventListener("click",()=>{
-  const trip=currentTrip();if(trip.days.length>=30){alert("單一行程最多可安排 30 天。");return;}
-  trip.days.push({date:addDays(trip.days[trip.days.length-1].date,1),items:[]});selectedDayIndex=trip.days.length-1;persist();render();
+  const trip=currentTrip();if(trip.days.length>=30)return;
+  trip.days.push({date:addDays(trip.days[trip.days.length-1].date,1),items:[]});
+  selectedDayIndex=trip.days.length-1;showRoute=false;persist();render();
 });
-$("routeBtn").addEventListener("click",()=>{showRoute=!showRoute;renderMap();});
+$("removeDayBtn").addEventListener("click",()=>{
+  const trip=currentTrip();
+  if(trip.days.length<=1)return;
+  const day=currentDay();
+  if(day.items.length&&!confirm("這一天已安排景點，確定要刪除整天行程及其中景點嗎？"))return;
+  trip.days.splice(selectedDayIndex,1);
+  selectedDayIndex=Math.min(selectedDayIndex,trip.days.length-1);
+  showRoute=false;persist();render();
+});
+$("routeBtn").addEventListener("click",()=>{
+  showRoute=!showRoute;
+  renderMap();
+});
+$("travelModeSelect").addEventListener("change",event=>{
+  travelMode=event.target.value;
+  if(showRoute)renderMap();
+  else $("routeDuration").textContent=travelMode==="DRIVING"?"已選擇開車，按「顯示行程路線」規劃路線。":"已選擇大眾交通，按「顯示行程路線」搜尋路線。";
+});
+$("routeGoogleBtn").addEventListener("click",openRouteInGoogleMaps);
 $("fitMapBtn").addEventListener("click",()=>{if (!mapReady) return; if (markers.length) { const bounds = new google.maps.LatLngBounds(); markers.forEach(marker => bounds.extend(marker.getPosition())); map.fitBounds(bounds, 48); } else { map.setCenter({lat:-43.8,lng:170.5}); map.setZoom(5); }});
 $("favoriteSearch").addEventListener("input",renderFavoriteChoices);
 $("favoriteCity").addEventListener("change",renderFavoriteChoices);
