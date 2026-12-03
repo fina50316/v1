@@ -132,9 +132,10 @@
             <h3>每日行程</h3>
             <span id="dayHint">選擇日期查看當天安排</span>
           </div>
-          <button id="addDayBtn" class="button button-light">
-            ＋ 增加一天
-          </button>
+          <div class="day-actions">
+            <button id="removeDayBtn" class="button button-outline" type="button">－ 減少一天</button>
+            <button id="addDayBtn" class="button button-light" type="button">＋ 增加一天</button>
+          </div>
         </div>
         <div id="dayTabs" class="day-tabs"></div>
 
@@ -172,11 +173,19 @@
           <span class="map-live"><i></i> 地圖同步</span>
         </div>
         <div class="map-controls">
-          <button id="routeBtn" class="button button-primary route-button">
-            ⌁ 顯示行程路線</button
-          ><button id="fitMapBtn" class="map-icon-btn" title="顯示全部景點">
-            ⛶
-          </button>
+          <label class="travel-mode-control" for="travelModeSelect">
+            移動方式
+            <select id="travelModeSelect">
+              <option value="DRIVING">開車</option>
+              <option value="TRANSIT">大眾交通</option>
+            </select>
+          </label>
+          <div class="map-action-row">
+            <button id="routeBtn" class="button button-primary route-button" type="button">⌁ 顯示行程路線</button>
+            <button id="fitMapBtn" class="map-icon-btn" type="button" title="顯示全部景點">⛶</button>
+          </div>
+          <p id="routeDuration" class="route-duration" aria-live="polite">選擇交通方式並顯示路線</p>
+          <button id="routeGoogleBtn" class="button button-outline route-google-btn" type="button" disabled>在 Google 地圖開啟 ↗</button>
         </div>
         <div id="map" role="application" aria-label="Google 地圖行程規劃"></div>
         <div class="map-legend">
@@ -190,7 +199,7 @@
     </main>
 
     <!-- 新增 / 編輯行程 -->
-    <dialog id="tripDialog" class="modal">
+    <dialog id="tripDialog" class="planner-dialog">
       <form id="tripForm" method="dialog">
         <div class="modal-head">
           <div>
@@ -238,7 +247,7 @@
     </dialog>
 
     <!-- 從收藏加入景點 -->
-    <dialog id="favoriteDialog" class="modal favorite-modal">
+    <dialog id="favoriteDialog" class="planner-dialog favorite-modal">
       <div class="modal-head">
         <div>
           <span class="eyebrow">MY FAVORITES</span>
