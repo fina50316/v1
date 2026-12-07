@@ -8,14 +8,8 @@
   display: flex;
   align-items: center;
   color: #fff;
-  background:
-    linear-gradient(
-      to right,
-      rgba(24, 54, 40, 0.50),
-      rgba(24, 54, 40, 0.08)
-    ),
-    url("../img/Scity-Queenstown.webp") center 63% no-repeat;
-  background-size: cover;
+  background-color: #4F8F4A;
+  background-image: none;
 }
 
 .attraction-banner > .container,
