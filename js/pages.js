@@ -75,82 +75,143 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const cartList = document.getElementById("cartList");
   if (!cartList) return;
+
   const readCart = () => {
-    try { return JSON.parse(localStorage.getItem("kiwiCart") || "[]"); }
-    catch { return []; }
+    try {
+      const value = JSON.parse(localStorage.getItem("kiwiCart") || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
   };
-  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const money = n => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
+  const saveCartData = cart => localStorage.setItem("kiwiCart", JSON.stringify(cart));
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+  const money = value => "NT$ " + Number(value || 0).toLocaleString("zh-TW");
   const todayISO = () => {
     const now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   };
-  const render = () => {
-    const cart = readCart(), today = todayISO();
-    cartList.innerHTML = cart.length ? cart.map((item,i) => {
-      const quantity = Math.max(1, Number(item.quantity || 1));
-      return `<article class="cart-row">
-        <img src="${safe(item.image || 'img/about.jpg')}" alt="">
-        <div class="cart-row-main">
-          <h4>${safe(item.name || '旅遊商品')}</h4><p>${safe(item.city || '')}</p>
-          <div class="cart-item-controls">
-            <label class="cart-date-control">體驗日期
-              <input type="date" data-cart-date="${i}" min="${today}" value="${safe(item.experienceDate || '')}">
-            </label>
-            <div class="cart-quantity-control" aria-label="商品數量">
-              <button type="button" data-quantity-change="-1" data-cart-index="${i}" aria-label="減少數量">−</button>
-              <input type="number" min="1" max="99" value="${quantity}" data-cart-quantity="${i}" aria-label="數量">
-              <button type="button" data-quantity-change="1" data-cart-index="${i}" aria-label="增加數量">＋</button>
-            </div>
-            <button type="button" class="cart-remove" data-remove-cart="${i}">移除此商品</button>
-          </div>
-        </div>
-        <strong class="cart-price">${money(Number(item.price || 0)*quantity)}</strong>
-      </article>`;
-    }).join("") : '<p class="empty-state">購物車目前是空的，先去探索旅遊商品吧！</p>';
-    const total = cart.reduce((sum,x) => sum + Number(x.price || 0)*Math.max(1,Number(x.quantity || 1)), 0);
+  const getQuantity = item => Math.min(99, Math.max(1, parseInt(item.quantity, 10) || 1));
+
+  const updateTotals = cart => {
+    const total = cart.reduce((sum, item) => sum + Number(item.price || 0) * getQuantity(item), 0);
     document.getElementById("cartSubtotal").textContent = money(total);
     document.getElementById("cartTotal").textContent = money(total);
   };
-  const saveCart = cart => { localStorage.setItem("kiwiCart", JSON.stringify(cart)); render(); };
+
+  const render = () => {
+    const cart = readCart();
+    const today = todayISO();
+
+    if (!cart.length) {
+      cartList.innerHTML = '<p class="empty-state">購物車目前是空的，先去探索旅遊商品吧！</p>';
+      updateTotals([]);
+      return;
+    }
+
+    cartList.innerHTML = cart.map((item, index) => {
+      const quantity = getQuantity(item);
+      return `<article class="cart-row" data-cart-row="${index}">
+        <img src="${safe(item.image || "img/about.jpg")}" alt="${safe(item.name || "旅遊商品")}">
+        <div class="cart-row-main">
+          <h4>${safe(item.name || "旅遊商品")}</h4>
+          <p>${safe(item.city || "")}</p>
+          <div class="cart-item-controls">
+            <label class="cart-date-control">
+              <span>體驗日期</span>
+              <input type="date" data-cart-date="${index}" min="${today}" value="${safe(item.experienceDate || "")}" aria-label="修改體驗日期">
+            </label>
+            <div class="cart-quantity-control">
+              <span class="cart-control-label">數量</span>
+              <button type="button" data-quantity-change="-1" data-cart-index="${index}" aria-label="減少數量">−</button>
+              <input type="number" inputmode="numeric" min="1" max="99" step="1" value="${quantity}" data-cart-quantity="${index}" aria-label="商品數量">
+              <button type="button" data-quantity-change="1" data-cart-index="${index}" aria-label="增加數量">＋</button>
+            </div>
+            <button type="button" class="cart-remove" data-remove-cart="${index}">移除此商品</button>
+          </div>
+        </div>
+        <strong class="cart-price" data-cart-price="${index}">${money(Number(item.price || 0) * quantity)}</strong>
+      </article>`;
+    }).join("");
+
+    updateTotals(cart);
+  };
+
+  const commitQuantity = (index, value) => {
+    const cart = readCart();
+    if (!cart[index]) return;
+    cart[index].quantity = Math.min(99, Math.max(1, parseInt(value, 10) || 1));
+    saveCartData(cart);
+    render();
+  };
 
   cartList.addEventListener("click", event => {
-    const removeButton = event.target.closest("[data-remove-cart]");
-    if (removeButton) {
-      const cart = readCart(); cart.splice(Number(removeButton.dataset.removeCart),1); saveCart(cart); return;
+    const remove = event.target.closest("[data-remove-cart]");
+    if (remove) {
+      const cart = readCart();
+      cart.splice(Number(remove.dataset.removeCart), 1);
+      saveCartData(cart);
+      render();
+      return;
     }
-    const quantityButton = event.target.closest("[data-quantity-change]");
-    if (quantityButton) {
-      const cart = readCart(), index = Number(quantityButton.dataset.cartIndex);
+
+    const stepButton = event.target.closest("[data-quantity-change]");
+    if (stepButton) {
+      const cart = readCart();
+      const index = Number(stepButton.dataset.cartIndex);
       if (!cart[index]) return;
-      cart[index].quantity = Math.min(99, Math.max(1, Number(cart[index].quantity || 1) + Number(quantityButton.dataset.quantityChange)));
-      saveCart(cart);
+      commitQuantity(index, getQuantity(cart[index]) + Number(stepButton.dataset.quantityChange));
     }
   });
+
   cartList.addEventListener("change", event => {
     const dateInput = event.target.closest("[data-cart-date]");
-    const quantityInput = event.target.closest("[data-cart-quantity]");
-    const cart = readCart();
     if (dateInput) {
-      const index = Number(dateInput.dataset.cartDate); if (!cart[index]) return;
-      cart[index].experienceDate = dateInput.value; localStorage.setItem("kiwiCart", JSON.stringify(cart)); return;
+      const cart = readCart();
+      const index = Number(dateInput.dataset.cartDate);
+      if (!cart[index]) return;
+      if (dateInput.value && dateInput.value < todayISO()) {
+        dateInput.value = cart[index].experienceDate || "";
+        return;
+      }
+      cart[index].experienceDate = dateInput.value;
+      saveCartData(cart);
+      return;
     }
-    if (quantityInput) {
-      const index = Number(quantityInput.dataset.cartQuantity); if (!cart[index]) return;
-      cart[index].quantity = Math.min(99, Math.max(1, Number(quantityInput.value) || 1)); saveCart(cart);
-    }
+
+    const quantityInput = event.target.closest("[data-cart-quantity]");
+    if (quantityInput) commitQuantity(Number(quantityInput.dataset.cartQuantity), quantityInput.value);
   });
+
   document.getElementById("clearCartBtn")?.addEventListener("click", () => {
-    localStorage.removeItem("kiwiCart"); render();
+    localStorage.removeItem("kiwiCart");
+    render();
   });
+
   document.getElementById("demoCheckoutBtn")?.addEventListener("click", async () => {
-    const cart = readCart(), feedback = document.getElementById("cartFeedback");
-    if (!cart.length) { feedback.textContent = "購物車目前沒有商品。"; return; }
+    const cart = readCart();
+    const feedback = document.getElementById("cartFeedback");
+    if (!cart.length) {
+      feedback.textContent = "購物車目前沒有商品。";
+      return;
+    }
+    const missingDate = cart.some(item => !item.experienceDate);
+    if (missingDate) {
+      feedback.textContent = "請先為每項商品選擇體驗日期。";
+      cartList.querySelector('[data-cart-date]:invalid, [data-cart-date][value=""]')?.focus();
+      return;
+    }
     try {
       const result = await postForm("php/order_create.php", {items: cart});
       feedback.textContent = result.message + " 訂單編號：" + result.order_no;
-      localStorage.removeItem("kiwiCart"); render();
-    } catch (error) { feedback.textContent = error.message; }
+      localStorage.removeItem("kiwiCart");
+      render();
+    } catch (error) {
+      feedback.textContent = error.message;
+    }
   });
+
   render();
 });
