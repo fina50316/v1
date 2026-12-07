@@ -41,3 +41,18 @@
     font-size: clamp(2.2rem, 10vw, 3.2rem);
   }
 }
+
+
+/* 112306：強制所有內頁標題橫幅使用純色，不受其他頁面背景簡寫覆蓋 */
+body .attraction-banner,
+body .page-banner {
+  background: #4F8F4A !important;
+  background-image: none !important;
+  background-color: #4F8F4A !important;
+}
+body .attraction-banner::before,
+body .attraction-banner::after,
+body .page-banner::before,
+body .page-banner::after {
+  background-image: none !important;
+}
