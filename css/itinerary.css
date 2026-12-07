@@ -40,3 +40,12 @@ nav.navbar{position:relative;z-index:1050}
   .day-actions{gap:5px}
   .day-actions .button{padding:9px 10px;font-size:11px}
 }
+
+
+/* 112305：景點卡片放大圖片與文字，充分利用卡片空間 */
+.attraction-card{grid-template-columns:20px minmax(118px,36%) minmax(0,1fr) auto;gap:12px;padding:10px;min-height:126px}
+.attraction-thumb{width:100%;height:106px;min-height:106px;border-radius:9px;object-fit:cover}
+.attraction-info h4{font-size:17px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;margin-bottom:7px}
+.attraction-info p{font-size:13px;line-height:1.65;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.city-chip{font-size:11px}
+@media(max-width:600px){.attraction-card{grid-template-columns:18px 104px minmax(0,1fr) auto;gap:8px;padding:8px;min-height:112px}.attraction-thumb{height:94px;min-height:94px}.attraction-info h4{font-size:15px}.attraction-info p{font-size:12px;-webkit-line-clamp:3}}
