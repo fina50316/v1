@@ -377,3 +377,9 @@ nav.navbar .dropdown-item:focus {
 @media (max-width: 768px) {
   .attraction-list-section .row { --bs-gutter-x: 1.25rem; --bs-gutter-y: 1.5rem; }
 }
+
+
+/* 112305：加大景點卡片左右間距 */
+.attraction-list-section .row {--bs-gutter-x:3rem;--bs-gutter-y:2.5rem}
+.attraction-list-section .row>[class*="col-"]{padding-left:calc(var(--bs-gutter-x)*.5);padding-right:calc(var(--bs-gutter-x)*.5)}
+@media(max-width:768px){.attraction-list-section .row{--bs-gutter-x:1.5rem;--bs-gutter-y:1.75rem}}
