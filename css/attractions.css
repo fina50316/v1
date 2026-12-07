@@ -383,3 +383,38 @@ nav.navbar .dropdown-item:focus {
 .attraction-list-section .row {--bs-gutter-x:3rem;--bs-gutter-y:2.5rem}
 .attraction-list-section .row>[class*="col-"]{padding-left:calc(var(--bs-gutter-x)*.5);padding-right:calc(var(--bs-gutter-x)*.5)}
 @media(max-width:768px){.attraction-list-section .row{--bs-gutter-x:1.5rem;--bs-gutter-y:1.75rem}}
+
+
+/* 112306：以 Grid 明確控制景點卡片欄距，避免 Bootstrap gutter 被覆蓋 */
+.attraction-list-section > .container > .row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 34px !important;
+  row-gap: 38px !important;
+  margin: 0 !important;
+}
+.attraction-list-section > .container > .row > .attraction-item {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+.attraction-list-section .attraction-card,
+.attraction-list-section .attraction-image {
+  width: 100%;
+}
+@media (max-width: 991.98px) {
+  .attraction-list-section > .container > .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 26px !important;
+    row-gap: 30px !important;
+  }
+}
+@media (max-width: 575.98px) {
+  .attraction-list-section > .container > .row {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0 !important;
+    row-gap: 24px !important;
+  }
+}
