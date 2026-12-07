@@ -75,3 +75,20 @@ body main .page-banner {
   background-image: none !important;
   background-color: #4F8F4A !important;
 }
+
+
+/* 112306：購物車日期與數量欄位的明確版面 */
+.cart-row .cart-item-controls { display:flex; flex-wrap:wrap; align-items:end; gap:14px 18px; margin-top:14px; }
+.cart-row .cart-date-control { display:grid; gap:6px; margin:0; color:#536256; font-size:.85rem; font-weight:700; }
+.cart-row .cart-date-control input { display:block; width:190px; min-height:42px; border:1px solid #b9cbb7; border-radius:8px; padding:8px 10px; background:#fff; color:#26352b; font:inherit; }
+.cart-row .cart-quantity-control { display:flex; align-items:center; gap:8px; }
+.cart-row .cart-control-label { color:#536256; font-size:.85rem; font-weight:700; }
+.cart-row .cart-quantity-control button { display:grid; place-items:center; width:36px; height:36px; border:1px solid #b9cbb7; border-radius:8px; background:#f3f8f0; color:#28613a; font-size:1.2rem; cursor:pointer; }
+.cart-row .cart-quantity-control input { width:58px; height:36px; border:1px solid #b9cbb7; border-radius:8px; text-align:center; font:inherit; color:#26352b; }
+.cart-row .cart-quantity-control button:hover { background:#e5f1df; }
+.cart-row .cart-remove { display:block; padding:4px 0; cursor:pointer; }
+@media(max-width:767px) {
+  .cart-row .cart-item-controls { align-items:stretch; flex-direction:column; gap:10px; }
+  .cart-row .cart-date-control input { width:100%; max-width:240px; }
+  .cart-row .cart-quantity-control { flex-wrap:wrap; }
+}
