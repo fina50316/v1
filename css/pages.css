@@ -67,3 +67,11 @@ body{font-family:'Poppins','Noto Sans TC',sans-serif;color:var(--page-text);back
 .faq-disclaimer{margin:14px 0 0;color:#89948b;font-size:.78rem;line-height:1.7}
 @media(max-width:991px){.service-columns{grid-template-columns:1fr}.service-faq{position:static}}
 @media(max-width:767px){.cart-row{grid-template-columns:70px minmax(0,1fr)}.cart-row img{width:70px;height:68px}.cart-row .cart-price{grid-column:2}}
+
+
+/* 112306：內頁 Banner 純綠色，覆蓋原本 hero.jpg 背景 */
+body main .page-banner {
+  background: #4F8F4A !important;
+  background-image: none !important;
+  background-color: #4F8F4A !important;
+}
