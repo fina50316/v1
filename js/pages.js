@@ -81,20 +81,64 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = n => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
+  const todayISO = () => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  };
   const render = () => {
-    const cart = readCart();
-    cartList.innerHTML = cart.length ? cart.map((item,i) =>
-      `<article class="cart-row"><img src="${safe(item.image || 'img/about.jpg')}" alt=""><div><h4>${safe(item.name || '旅遊商品')}</h4><p>${safe(item.city || '')} ・ 數量 ${Number(item.quantity || 1)}</p>${item.experienceDate ? `<p>體驗日期：${safe(item.experienceDate)}</p>` : ""}<button type="button" data-remove-cart="${i}">移除此商品</button></div><strong class="cart-price">${money(Number(item.price || 0)*Number(item.quantity || 1))}</strong></article>`
-    ).join("") : '<p class="empty-state">購物車目前是空的，先去探索旅遊商品吧！</p>';
-    const total = cart.reduce((sum,x) => sum + Number(x.price || 0)*Number(x.quantity || 1), 0);
+    const cart = readCart(), today = todayISO();
+    cartList.innerHTML = cart.length ? cart.map((item,i) => {
+      const quantity = Math.max(1, Number(item.quantity || 1));
+      return `<article class="cart-row">
+        <img src="${safe(item.image || 'img/about.jpg')}" alt="">
+        <div class="cart-row-main">
+          <h4>${safe(item.name || '旅遊商品')}</h4><p>${safe(item.city || '')}</p>
+          <div class="cart-item-controls">
+            <label class="cart-date-control">體驗日期
+              <input type="date" data-cart-date="${i}" min="${today}" value="${safe(item.experienceDate || '')}">
+            </label>
+            <div class="cart-quantity-control" aria-label="商品數量">
+              <button type="button" data-quantity-change="-1" data-cart-index="${i}" aria-label="減少數量">−</button>
+              <input type="number" min="1" max="99" value="${quantity}" data-cart-quantity="${i}" aria-label="數量">
+              <button type="button" data-quantity-change="1" data-cart-index="${i}" aria-label="增加數量">＋</button>
+            </div>
+            <button type="button" class="cart-remove" data-remove-cart="${i}">移除此商品</button>
+          </div>
+        </div>
+        <strong class="cart-price">${money(Number(item.price || 0)*quantity)}</strong>
+      </article>`;
+    }).join("") : '<p class="empty-state">購物車目前是空的，先去探索旅遊商品吧！</p>';
+    const total = cart.reduce((sum,x) => sum + Number(x.price || 0)*Math.max(1,Number(x.quantity || 1)), 0);
     document.getElementById("cartSubtotal").textContent = money(total);
     document.getElementById("cartTotal").textContent = money(total);
   };
+  const saveCart = cart => { localStorage.setItem("kiwiCart", JSON.stringify(cart)); render(); };
+
   cartList.addEventListener("click", event => {
-    const button = event.target.closest("[data-remove-cart]");
-    if (!button) return;
-    const cart = readCart(); cart.splice(Number(button.dataset.removeCart),1);
-    localStorage.setItem("kiwiCart",JSON.stringify(cart)); render();
+    const removeButton = event.target.closest("[data-remove-cart]");
+    if (removeButton) {
+      const cart = readCart(); cart.splice(Number(removeButton.dataset.removeCart),1); saveCart(cart); return;
+    }
+    const quantityButton = event.target.closest("[data-quantity-change]");
+    if (quantityButton) {
+      const cart = readCart(), index = Number(quantityButton.dataset.cartIndex);
+      if (!cart[index]) return;
+      cart[index].quantity = Math.min(99, Math.max(1, Number(cart[index].quantity || 1) + Number(quantityButton.dataset.quantityChange)));
+      saveCart(cart);
+    }
+  });
+  cartList.addEventListener("change", event => {
+    const dateInput = event.target.closest("[data-cart-date]");
+    const quantityInput = event.target.closest("[data-cart-quantity]");
+    const cart = readCart();
+    if (dateInput) {
+      const index = Number(dateInput.dataset.cartDate); if (!cart[index]) return;
+      cart[index].experienceDate = dateInput.value; localStorage.setItem("kiwiCart", JSON.stringify(cart)); return;
+    }
+    if (quantityInput) {
+      const index = Number(quantityInput.dataset.cartQuantity); if (!cart[index]) return;
+      cart[index].quantity = Math.min(99, Math.max(1, Number(quantityInput.value) || 1)); saveCart(cart);
+    }
   });
   document.getElementById("clearCartBtn")?.addEventListener("click", () => {
     localStorage.removeItem("kiwiCart"); render();
