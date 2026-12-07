@@ -36,10 +36,8 @@ let draggedItemId = null;
 let map = null;
 let directionsService = null;
 let directionsRenderer = null;
-let transitRenderers = [];
 let markers = [];
 let mapReady = false;
-let travelMode = "DRIVING";
 let routeRequestId = 0;
 
 function showMapMessage(message) {
@@ -110,15 +108,12 @@ function render(){
   $("mapCount").textContent=`目前 ${day.items.length} 個景點`;
   $("addDayBtn").disabled=trip.days.length>=30;
   $("removeDayBtn").disabled=trip.days.length<=1;
-  $("travelModeSelect").value=travelMode;
   renderMap();
 }
 
 function clearRouteDisplay(){
   routeRequestId++;
   if(directionsRenderer) directionsRenderer.set("directions",null);
-  transitRenderers.forEach(renderer=>renderer.setMap(null));
-  transitRenderers=[];
   $("routeDuration").textContent="尚未顯示路線";
 }
 
@@ -173,75 +168,32 @@ function renderMap(){
     map.setZoom(5);
   }
 
-  $("routeBtn").textContent = showRoute ? "✓ 隱藏行程路線" : "⌁ 顯示行程路線";
+  $("routeBtn").textContent = showRoute ? "✓ 隱藏開車路線" : "⌁ 顯示開車路線";
   $("routeBtn").disabled = items.length < 2;
   $("routeGoogleBtn").disabled = items.length < 2;
   if(showRoute && items.length > 1) drawRoute(items);
-  else $("routeDuration").textContent=items.length<2?"至少需要 2 個景點才能規劃路線。":"選擇交通方式並顯示路線";
+  else $("routeDuration").textContent=items.length<2?"至少需要 2 個景點才能規劃路線。":"依照景點順序規劃開車路線";
 }
 
 function drawRoute(items){
   const requestId=++routeRequestId;
-  $("routeDuration").textContent=travelMode==="DRIVING"?"正在規劃開車路線…":"正在搜尋大眾交通路線…";
-
-  if(travelMode==="DRIVING"){
-    const origin={lat:Number(items[0].lat),lng:Number(items[0].lng)};
-    const destination={lat:Number(items[items.length-1].lat),lng:Number(items[items.length-1].lng)};
-    const waypoints=items.slice(1,-1).map(f=>({location:{lat:Number(f.lat),lng:Number(f.lng)},stopover:true}));
-    directionsService.route({
-      origin,destination,waypoints,optimizeWaypoints:false,
-      travelMode:google.maps.TravelMode.DRIVING
-    },(result,status)=>{
-      if(requestId!==routeRequestId||!showRoute)return;
-      if(status==="OK"){
-        directionsRenderer.setDirections(result);
-        const legs=result.routes[0].legs;
-        const totalSeconds=legs.reduce((sum,leg)=>sum+(leg.duration?.value||0),0);
-        const bounds=new google.maps.LatLngBounds();
-        legs.forEach(leg=>{bounds.extend(leg.start_location);bounds.extend(leg.end_location);});
-        map.fitBounds(bounds,48);
-        $("routeDuration").textContent=`開車總移動時間：${formatDuration(totalSeconds)}`;
-      }else{
-        $("routeDuration").textContent="目前無法取得開車路線，請檢查景點位置或稍後再試。";
-      }
-    });
-    return;
-  }
-
-  // Transit directions do not support intermediate waypoints, so request each adjacent segment.
-  const segments=items.slice(0,-1).map((from,index)=>new Promise(resolve=>{
-    const to=items[index+1];
-    directionsService.route({
-      origin:{lat:Number(from.lat),lng:Number(from.lng)},
-      destination:{lat:Number(to.lat),lng:Number(to.lng)},
-      travelMode:google.maps.TravelMode.TRANSIT
-    },(result,status)=>resolve({result,status,from,to}));
-  }));
-
-  Promise.all(segments).then(results=>{
+  $("routeDuration").textContent="正在規劃開車路線…";
+  const origin={lat:Number(items[0].lat),lng:Number(items[0].lng)};
+  const destination={lat:Number(items[items.length-1].lat),lng:Number(items[items.length-1].lng)};
+  const waypoints=items.slice(1,-1).map(f=>({location:{lat:Number(f.lat),lng:Number(f.lng)},stopover:true}));
+  directionsService.route({origin,destination,waypoints,optimizeWaypoints:false,travelMode:google.maps.TravelMode.DRIVING},(result,status)=>{
     if(requestId!==routeRequestId||!showRoute)return;
-    const failed=results.filter(segment=>segment.status!=="OK");
-    if(failed.length){
-      $("routeDuration").textContent="部分景點之間沒有可用的大眾交通路線，請調整景點或改用開車。";
-      return;
+    if(status==="OK"){
+      directionsRenderer.setDirections(result);
+      const legs=result.routes[0].legs;
+      const totalSeconds=legs.reduce((sum,leg)=>sum+(leg.duration?.value||0),0);
+      const bounds=new google.maps.LatLngBounds();
+      legs.forEach(leg=>{bounds.extend(leg.start_location);bounds.extend(leg.end_location);});
+      map.fitBounds(bounds,48);
+      $("routeDuration").textContent=`開車總移動時間：${formatDuration(totalSeconds)}`;
+    }else{
+      $("routeDuration").textContent="目前無法取得開車路線，請檢查景點位置或稍後再試。";
     }
-    const bounds=new google.maps.LatLngBounds();
-    let totalSeconds=0;
-    results.forEach(segment=>{
-      const renderer=new google.maps.DirectionsRenderer({
-        map,suppressMarkers:true,
-        polylineOptions:{strokeColor:"#e28b45",strokeWeight:5,strokeOpacity:.9}
-      });
-      renderer.setDirections(segment.result);
-      transitRenderers.push(renderer);
-      segment.result.routes[0].legs.forEach(leg=>{
-        totalSeconds+=leg.duration?.value||0;
-        bounds.extend(leg.start_location);
-        bounds.extend(leg.end_location);
-      });
-    });
-    map.fitBounds(bounds,48);
-    $("routeDuration").textContent=`大眾交通總移動時間：${formatDuration(totalSeconds)}`;
   });
 }
 
@@ -253,7 +205,7 @@ function openRouteInGoogleMaps(){
     api:"1",
     origin:point(items[0]),
     destination:point(items[items.length-1]),
-    travelmode:travelMode==="TRANSIT"?"transit":"driving"
+    travelmode:"driving"
   });
   if(items.length>2)params.set("waypoints",items.slice(1,-1).map(point).join("|"));
   window.open("https://www.google.com/maps/dir/?"+params.toString(),"_blank","noopener,noreferrer");
@@ -337,11 +289,6 @@ $("removeDayBtn").addEventListener("click",()=>{
 $("routeBtn").addEventListener("click",()=>{
   showRoute=!showRoute;
   renderMap();
-});
-$("travelModeSelect").addEventListener("change",event=>{
-  travelMode=event.target.value;
-  if(showRoute)renderMap();
-  else $("routeDuration").textContent=travelMode==="DRIVING"?"已選擇開車，按「顯示行程路線」規劃路線。":"已選擇大眾交通，按「顯示行程路線」搜尋路線。";
 });
 $("routeGoogleBtn").addEventListener("click",openRouteInGoogleMaps);
 $("fitMapBtn").addEventListener("click",()=>{if (!mapReady) return; if (markers.length) { const bounds = new google.maps.LatLngBounds(); markers.forEach(marker => bounds.extend(marker.getPosition())); map.fitBounds(bounds, 48); } else { map.setCenter({lat:-43.8,lng:170.5}); map.setZoom(5); }});
