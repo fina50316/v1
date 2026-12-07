@@ -49,3 +49,76 @@ nav.navbar{position:relative;z-index:1050}
 .attraction-info p{font-size:13px;line-height:1.65;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .city-chip{font-size:11px}
 @media(max-width:600px){.attraction-card{grid-template-columns:18px 104px minmax(0,1fr) auto;gap:8px;padding:8px;min-height:112px}.attraction-thumb{height:94px;min-height:94px}.attraction-info h4{font-size:15px}.attraction-info p{font-size:12px;-webkit-line-clamp:3}}
+
+
+/* 112306：行程景點卡片內容放大，圖片與文字區填滿卡片 */
+.attraction-list .attraction-card {
+  grid-template-columns: 24px minmax(170px, 34%) minmax(0, 1fr) auto !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  min-height: 196px !important;
+  padding: 14px !important;
+}
+.attraction-list .attraction-card .drag-handle,
+.attraction-list .attraction-card .card-actions {
+  align-self: center;
+}
+.attraction-list .attraction-card .attraction-thumb {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 166px !important;
+  align-self: stretch;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.attraction-list .attraction-card .attraction-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 5px 0;
+}
+.attraction-list .attraction-card .attraction-info h4 {
+  font-size: 21px !important;
+  line-height: 1.45 !important;
+  margin: 0 0 10px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.attraction-list .attraction-card .attraction-info p {
+  font-size: 15px !important;
+  line-height: 1.8 !important;
+  margin: 0 0 12px !important;
+  display: block !important;
+  overflow: visible !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+}
+.attraction-list .attraction-card .city-chip {
+  font-size: 12px !important;
+  align-self: flex-start;
+}
+@media (max-width: 900px) {
+  .attraction-list .attraction-card {
+    grid-template-columns: 20px minmax(135px, 32%) minmax(0, 1fr) auto !important;
+    min-height: 168px !important;
+    gap: 11px !important;
+    padding: 10px !important;
+  }
+  .attraction-list .attraction-card .attraction-thumb { min-height: 146px !important; }
+  .attraction-list .attraction-card .attraction-info h4 { font-size: 18px !important; }
+  .attraction-list .attraction-card .attraction-info p { font-size: 13px !important; }
+}
+@media (max-width: 600px) {
+  .attraction-list .attraction-card {
+    grid-template-columns: 18px 112px minmax(0, 1fr) auto !important;
+    min-height: 142px !important;
+    gap: 8px !important;
+    padding: 8px !important;
+  }
+  .attraction-list .attraction-card .attraction-thumb { min-height: 126px !important; }
+  .attraction-list .attraction-card .attraction-info h4 { font-size: 16px !important; }
+  .attraction-list .attraction-card .attraction-info p { font-size: 12px !important; line-height: 1.65 !important; }
+}
