@@ -173,18 +173,11 @@
           <span class="map-live"><i></i> 地圖同步</span>
         </div>
         <div class="map-controls">
-          <label class="travel-mode-control" for="travelModeSelect">
-            移動方式
-            <select id="travelModeSelect">
-              <option value="DRIVING">開車</option>
-              <option value="TRANSIT">大眾交通</option>
-            </select>
-          </label>
           <div class="map-action-row">
-            <button id="routeBtn" class="button button-primary route-button" type="button">⌁ 顯示行程路線</button>
+            <button id="routeBtn" class="button button-primary route-button" type="button">⌁ 顯示開車路線</button>
             <button id="fitMapBtn" class="map-icon-btn" type="button" title="顯示全部景點">⛶</button>
           </div>
-          <p id="routeDuration" class="route-duration" aria-live="polite">選擇交通方式並顯示路線</p>
+          <p id="routeDuration" class="route-duration" aria-live="polite">依照景點順序規劃開車路線</p>
           <button id="routeGoogleBtn" class="button button-outline route-google-btn" type="button" disabled>在 Google 地圖開啟 ↗</button>
         </div>
         <div id="map" role="application" aria-label="Google 地圖行程規劃"></div>
