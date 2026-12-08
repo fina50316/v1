@@ -2,13 +2,13 @@
 .attraction-banner,
 .page-banner {
   position: relative;
-  height: 250px;
-  min-height: 250px;
+  height:0px;
+  min-height: 0px;
   padding: 0 !important;
   display: flex;
   align-items: center;
-  color: #fff;
-  background-color: #4F8F4A;
+  color: #4f8f4a;
+  background-color: none;
   background-image: none;
 }
 
@@ -21,12 +21,12 @@
 
 .attraction-banner h1,
 .page-banner h1 {
-  margin: 0 0 1.5rem;
-  color: #fff !important;
+  /* margin: 0 0 1.5rem; */
+  color: #4f8f4a !important;
   font-family: "Poppins", "Noto Sans TC", sans-serif;
   font-size: clamp(2.6rem, 6vw, 5rem);
   font-weight: 300;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 @media (max-width: 768px) {
@@ -43,13 +43,6 @@
 }
 
 
-/* 112306：強制所有內頁標題橫幅使用純色，不受其他頁面背景簡寫覆蓋 */
-body .attraction-banner,
-body .page-banner {
-  background: #4F8F4A !important;
-  background-image: none !important;
-  background-color: #4F8F4A !important;
-}
 body .attraction-banner::before,
 body .attraction-banner::after,
 body .page-banner::before,

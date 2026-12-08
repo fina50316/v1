@@ -239,13 +239,65 @@ function openFavoriteDialog(){
   $("favoriteSearch").value=""; $("favoriteCity").value="";
   renderFavoriteChoices(); $("favoriteDialog").showModal();
 }
+
 function renderFavoriteChoices(){
-  const trip=currentTrip(),existing=new Set(currentDay().items.map(i=>i.favoriteId));
-  const q=$("favoriteSearch").value.trim().toLowerCase(),city=$("favoriteCity").value;
-  const list=FAVORITES.filter(f=>(!q||`${f.name} ${f.city}`.toLowerCase().includes(q))&&(!city||f.city===city));
-  $("favoriteChoices").innerHTML=list.map(f=>`<label class="favorite-choice"><input type="checkbox" value="${f.id}" ${selectedFavoriteIds.has(f.id)?"checked":""} ${existing.has(f.id)?"disabled":""}><img src="${f.image}" alt=""><span><strong>${escapeHTML(f.name)}</strong><small>${escapeHTML(f.city)} ・ ${escapeHTML(f.description)}</small></span>${existing.has(f.id)?'<em class="already-added">已加入</em>':""}</label>`).join("")||'<p class="form-help">找不到符合條件的收藏景點。</p>';
-  $("favoriteChoices").querySelectorAll("input:not(:disabled)").forEach(input=>input.addEventListener("change",()=>{const id=Number(input.value);input.checked?selectedFavoriteIds.add(id):selectedFavoriteIds.delete(id);}));
+  const existing = new Set(currentDay().items.map(i => i.favoriteId));
+  const q = $("favoriteSearch").value.trim().toLowerCase();
+  const city = $("favoriteCity").value;
+
+  const list = FAVORITES.filter(f =>
+    (!q || `${f.name} ${f.city}`.toLowerCase().includes(q)) &&
+    (!city || f.city === city)
+  );
+
+  $("favoriteChoices").innerHTML = list.map(f => {
+    const added = existing.has(f.id);
+    const selected = selectedFavoriteIds.has(f.id);
+
+    return `
+      <div
+        class="favorite-choice ${selected ? "selected" : ""} ${added ? "disabled" : ""}"
+        data-favorite="${f.id}"
+        role="checkbox"
+        aria-checked="${selected}"
+        aria-disabled="${added}"
+        tabindex="${added ? -1 : 0}"
+      >
+        <img src="${f.image}" alt="">
+        <span>
+          <strong>${escapeHTML(f.name)}</strong>
+          <small>${escapeHTML(f.city)} ・ ${escapeHTML(f.description)}</small>
+        </span>
+        ${added ? '<em class="already-added">已加入</em>' : ""}
+      </div>
+    `;
+  }).join("") || '<p class="form-help">找不到符合條件的收藏景點。</p>';
+
+  $("favoriteChoices").querySelectorAll(".favorite-choice:not(.disabled)").forEach(card => {
+    const toggleSelection = () => {
+      const id = Number(card.dataset.favorite);
+
+      if (selectedFavoriteIds.has(id)) {
+        selectedFavoriteIds.delete(id);
+      } else {
+        selectedFavoriteIds.add(id);
+      }
+
+      card.classList.toggle("selected", selectedFavoriteIds.has(id));
+      card.setAttribute("aria-checked", selectedFavoriteIds.has(id));
+    };
+
+    card.addEventListener("click", toggleSelection);
+
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleSelection();
+      }
+    });
+  });
 }
+
 function addSelectedFavorites(){
   const day=currentDay();
   selectedFavoriteIds.forEach(id=>{if(!day.items.some(i=>i.favoriteId===id))day.items.push({id:crypto.randomUUID(),favoriteId:id});});

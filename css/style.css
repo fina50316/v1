@@ -970,3 +970,8 @@ h6,
 .navbar .nav-link.show {
     color: #4F8F4A !important;
 }
+
+/* 所有內頁統一背景顏色，首頁除外 */
+body:not(.home-page) {
+    background-color: #f8f7f0;
+}
