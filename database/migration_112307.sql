@@ -45,7 +45,8 @@ WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE attraction_key='wellington-cab
 INSERT INTO attractions (attraction_key,name,city,description,image,latitude,longitude)
 SELECT 'sky-tower','Sky Tower','Auckland','從高空觀景台俯瞰奧克蘭市區','https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=900',-36.8485000,174.7622000
 WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE attraction_key='sky-tower');
-\nCREATE TABLE IF NOT EXISTS member_favorites (
+
+CREATE TABLE IF NOT EXISTS member_favorites (
   favorite_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   member_id INT UNSIGNED NOT NULL,
   item_type ENUM('attraction','product') NOT NULL,
