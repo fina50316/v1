@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return result;
   };
 
+  fetch("php/session.php", {credentials:"same-origin"}).then(r=>r.json()).then(s=>{ if(s.success && s.member && s.member.role==="admin"){ const link=document.getElementById("adminEntry"); if(link) link.hidden=false; } }).catch(()=>{});
   const messageForm = document.getElementById("messageForm");
   if (messageForm) messageForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -42,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
         email: document.getElementById("loginEmail").value,
         password: document.getElementById("loginPassword").value
       });
-      feedback.textContent = result.message + "，你好，" + result.member.name + "！";
+      feedback.textContent = result.message + "，你好，" + result.member.name + "！";\n      if (result.member.role === "admin") { const link=document.getElementById("adminEntry"); if(link) link.hidden=false; }
       login.reset();
     } catch (error) { feedback.textContent = error.message; }
   });
