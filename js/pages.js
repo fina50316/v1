@@ -43,7 +43,8 @@ document.addEventListener("DOMContentLoaded", () => {
         email: document.getElementById("loginEmail").value,
         password: document.getElementById("loginPassword").value
       });
-      feedback.textContent = result.message + "，你好，" + result.member.name + "！";\n      if (result.member.role === "admin") { const link=document.getElementById("adminEntry"); if(link) link.hidden=false; }
+      feedback.textContent = result.message + "，你好，" + result.member.name + "！";
+      if (result.member.role === "admin") { const link=document.getElementById("adminEntry"); if(link) link.hidden=false; }
       login.reset();
     } catch (error) { feedback.textContent = error.message; }
   });
