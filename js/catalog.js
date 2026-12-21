@@ -26,9 +26,9 @@ document.addEventListener("DOMContentLoaded", async () => {
  const fallbackProducts=[{product_id:1,name:"魔戒生態之旅 - 格勒諾奇半日遊",city:"Queenstown",category:"city-tour",description:"探索格勒諾奇的壯麗山谷與電影取景地。",price:0,image:"Activity-img/the-rings-tour.jpg",experience_date:""}];
  const load=async url=>{const response=await fetch(url,{credentials:"same-origin"});if(!response.ok)throw new Error(url+" HTTP "+response.status);return response.json();};
  const [a,p,n]=await Promise.allSettled([load("php/attractions.php"),load("php/products.php"),load("php/news_public.php")]);
- if(a.status==="fulfilled"&&a.value.success&&Array.isArray(a.value.items))attractions=a.value.items;
+ if(a.status==="fulfilled"&&a.value.success&&Array.isArray(a.value.items)&&a.value.items.length)attractions=a.value.items;
  else {attractions=fallbackAttractions;console.error("景點 API 載入失敗，暫時顯示預設景點。",a.reason||a.value);}
- if(p.status==="fulfilled"&&p.value.success&&Array.isArray(p.value.items))products=p.value.items;
+ if(p.status==="fulfilled"&&p.value.success&&Array.isArray(p.value.items)&&p.value.items.length)products=p.value.items;
  else {products=fallbackProducts;console.error("商品 API 載入失敗，暫時顯示預設商品。",p.reason||p.value);}
  renderAttractions();renderProducts();
  if(n.status==="fulfilled"&&n.value.success&&n.value.items.length){const list=document.querySelector("#news .news-list");if(list)list.innerHTML=n.value.items.map(x=>'<a href="#news" class="news-item"><span class="news-date">'+safe(String(x.published_at).slice(0,10))+'</span><span class="news-label">'+safe(x.category)+'</span><span class="news-title">'+safe(x.title)+'</span></a>').join("");}
