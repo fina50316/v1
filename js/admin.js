@@ -1,0 +1,23 @@
+document.addEventListener("DOMContentLoaded",async()=>{
+ const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const configs={
+ attractions:{title:"景點",url:"php/attractions.php",fields:[["attraction_key","景點代碼","text",true],["name","景點名稱","text",true],["city","城市","text",true],["image","圖片路徑或網址","text"],["latitude","緯度","number"],["longitude","經度","number"],["description","景點簡介","textarea"]],columns:["attraction_id","name","city","attraction_key"]},
+ products:{title:"商品",url:"php/products.php",fields:[["name","商品名稱","text",true],["category","商品分類","text",true],["city","商品城市","text",true],["price","價格","number"],["experience_date","體驗日期","date"],["image","圖片路徑或網址","text"],["description","商品簡介","textarea"]],columns:["product_id","name","category","city","price"]},
+ news:{title:"最新消息",url:"php/news_admin.php",fields:[["title","消息標題","text",true],["category","消息分類","text"],["summary","摘要","textarea"],["content","消息內容","textarea",true],["image","圖片路徑或網址","text"],["is_published","是否發布","checkbox"]],columns:["news_id","title","category","published_at","is_published"]}
+ };
+ let type="attractions",records=[];
+ async function request(url,data){const r=await fetch(url,data?{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(data)}:{credentials:"same-origin"});const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||"操作失敗");return j;}
+ try{await request("php/admin_check.php");$("adminContent").hidden=false;await load();}catch(e){$("adminAccess").hidden=false;}
+ async function load(){const j=await request(configs[type].url);records=j.items;render();}
+ function render(){
+ const cfg=configs[type];$("adminFormTitle").textContent="新增"+cfg.title;$("adminListTitle").textContent=cfg.title+"列表";$("recordId").value="";
+ $("adminFields").innerHTML=cfg.fields.map(([key,label,input,required])=>{if(input==="textarea")return '<label class="wide">'+label+'<textarea id="f_'+key+'" rows="3" '+(required?"required":"")+'></textarea></label>';if(input==="checkbox")return '<label>'+label+'<input id="f_'+key+'" type="checkbox" checked></label>';return '<label>'+label+'<input id="f_'+key+'" type="'+input+'" '+(required?"required":"")+'></label>';}).join("");
+ $("adminThead").innerHTML="<tr>"+cfg.columns.map(k=>"<th>"+k+"</th>").join("")+"<th>操作</th></tr>";
+ $("adminTbody").innerHTML=records.map((r,i)=>"<tr>"+cfg.columns.map(k=>"<td>"+esc(r[k])+"</td>").join("")+'<td><button class="btn btn-sm btn-outline-success" data-edit="'+i+'">編輯</button><button class="btn btn-sm btn-outline-danger" data-delete="'+i+'">下架／刪除</button></td></tr>').join("");
+ }
+ function clear(){ $("recordId").value="";configs[type].fields.forEach(([k])=>{const e=$("f_"+k);if(e){if(e.type==="checkbox")e.checked=true;else e.value="";}});$("adminFormTitle").textContent="新增"+configs[type].title;}
+ document.querySelectorAll("[data-type]").forEach(b=>b.addEventListener("click",async()=>{type=b.dataset.type;clear();try{await load();}catch(e){$("adminFeedback").textContent=e.message;}}));
+ $("adminTbody").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const r=records[Number(edit.dataset.edit)];$("recordId").value=r.attraction_id??r.product_id??r.news_id;configs[type].fields.forEach(([k])=>{const el=$("f_"+k);if(el){if(el.type==="checkbox")el.checked=!!Number(r[k]);else el.value=r[k]??"";}});$("adminFormTitle").textContent="編輯"+configs[type].title;window.scrollTo({top:0,behavior:"smooth"});}if(del){const r=records[Number(del.dataset.delete)],id=r.attraction_id??r.product_id??r.news_id;if(!confirm("確定要刪除或下架這筆資料？"))return;try{await request(configs[type].url,{action:"delete",[type==="attractions"?"attraction_id":type==="products"?"product_id":"news_id"]:id});await load();}catch(err){alert(err.message);}}});
+ $("adminForm").addEventListener("submit",async e=>{e.preventDefault();const data={};configs[type].fields.forEach(([k])=>{const el=$("f_"+k);data[k]=el.type==="checkbox"?(el.checked?1:0):el.value;});const id=$("recordId").value;if(id)data[type==="attractions"?"attraction_id":type==="products"?"product_id":"news_id"]=Number(id);try{const j=await request(configs[type].url,data);$("adminFeedback").textContent=j.message;clear();await load();}catch(err){$("adminFeedback").textContent=err.message;}});
+ $("adminReset").addEventListener("click",clear);$("adminLogout").addEventListener("click",async()=>{await fetch("php/logout.php",{credentials:"same-origin"});location.href="member.html";});
+});
