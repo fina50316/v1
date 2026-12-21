@@ -10,7 +10,7 @@ try {
  ]);
 } catch(PDOException $e) {
  http_response_code(500); header('Content-Type: application/json; charset=utf-8');
- echo json_encode(['success'=>false,'message'=>'資料庫連線失敗，請先匯入 database/kiwi_trails.sql。'],JSON_UNESCAPED_UNICODE); exit;
+ echo json_encode(['success'=>false,'message'=>'資料庫連線失敗，請先匯入 database/kiwi_trails.sql，再執行 database/migration_112307.sql。'],JSON_UNESCAPED_UNICODE); exit;
 }
 function json_response(array $data,int $status=200): never {
  http_response_code($status); header('Content-Type: application/json; charset=utf-8');
