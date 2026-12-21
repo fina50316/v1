@@ -1,47 +1,3 @@
-
-/* =========================
-   景點頁面橫幅
-========================= */
-
-.attraction-banner {
-    position: relative;
-    height: 250px;
-    background:
-        linear-gradient(
-            to right,
-            rgba(24, 54, 40, 0.50),
-            rgba(24, 54, 40, 0.08)
-        ),
-        url("../img/Scity-Queenstown.webp") center 63% no-repeat;
-    background-size: cover;
-    display: flex;
-}
-
-.banner-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-}
-
-.banner-content {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    color: #FFFFFF;
-}
-
-.banner-content h1 {
-    font-size: 42px;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
-
-.banner-content p {
-    font-size: 18px;
-    margin-top: 10px;
-}
-
-
 /* =========================
    景點列表區塊
 ========================= */
@@ -324,3 +280,97 @@ nav.navbar .dropdown-item:focus {
     background-color: var(--bg_green);
 }
 
+
+
+/* 修正卡片外層露出綠色色塊：背景交由圖片本身呈現 */
+.attraction-list-section .attraction-item {
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.attraction-list-section .attraction-card {
+  height: 220px !important;
+  min-height: 220px;
+  background: transparent !important;
+}
+
+.attraction-list-section .attraction-image {
+  height: 220px !important;
+  min-height: 220px;
+  background: transparent !important;
+}
+
+@media (max-width: 768px) {
+  .attraction-list-section .attraction-card,
+  .attraction-list-section .attraction-image {
+    height: 190px !important;
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 576px) {
+  .attraction-list-section .attraction-card,
+  .attraction-list-section .attraction-image {
+    height: 220px !important;
+    min-height: 220px;
+  }
+}
+
+
+/* 增加景點卡片之間的留白，避免卡片視覺上過度緊密 */
+.attraction-list-section .row {
+  --bs-gutter-x: 2rem;
+  --bs-gutter-y: 2.25rem;
+}
+.attraction-list-section .attraction-item {
+  margin-bottom: .15rem;
+}
+@media (max-width: 768px) {
+  .attraction-list-section .row { --bs-gutter-x: 1.25rem; --bs-gutter-y: 1.5rem; }
+}
+
+
+/* 112305：加大景點卡片左右間距 */
+.attraction-list-section .row {--bs-gutter-x:3rem;--bs-gutter-y:2.5rem}
+.attraction-list-section .row>[class*="col-"]{padding-left:calc(var(--bs-gutter-x)*.5);padding-right:calc(var(--bs-gutter-x)*.5)}
+@media(max-width:768px){.attraction-list-section .row{--bs-gutter-x:1.5rem;--bs-gutter-y:1.75rem}}
+
+
+/* 112306：以 Grid 明確控制景點卡片欄距，避免 Bootstrap gutter 被覆蓋 */
+.attraction-list-section > .container > .row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 34px !important;
+  row-gap: 38px !important;
+  margin: 0 !important;
+}
+.attraction-list-section > .container > .row > .attraction-item {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+.attraction-list-section .attraction-card,
+.attraction-list-section .attraction-image {
+  width: 100%;
+}
+@media (max-width: 991.98px) {
+  .attraction-list-section > .container > .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 26px !important;
+    row-gap: 30px !important;
+  }
+}
+@media (max-width: 575.98px) {
+  .attraction-list-section > .container > .row {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0 !important;
+    row-gap: 24px !important;
+  }
+}

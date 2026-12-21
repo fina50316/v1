@@ -10,13 +10,9 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-    />
-    <link href="css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/bootstrap.min.css" rel="stylesheet" />
     <link href="css/style.css" rel="stylesheet" />
-    <link rel="stylesheet" href="css/itinerary.css" />
+    <link rel="stylesheet" href="css/itinerary.css?v=112306" />
   </head>
 
   <body>
@@ -51,47 +47,40 @@
                     </div>
                 </div>
 				<div class="nav-item dropdown">
-                    <a href="products.html"
+                    <a href="index.html#products"
                     class="nav-link dropdown-toggle"
                     data-bs-toggle="dropdown">
                         旅遊商品
                     </a>
                     <div class="dropdown-menu m-0">
-                        <a href="products.html?category=city-tour"
+                        <a href="index.html#products"
                         class="dropdown-item">城市觀光與導覽</a>
 
-                        <a href="products.html?category=water-activities"
+                        <a href="index.html#products"
                         class="dropdown-item">遊船與水上活動</a>
 
-                        <a href="products.html?category=adventure"
+                        <a href="index.html#products"
                         class="dropdown-item">極限運動與冒險</a>
 
-                        <a href="products.html?category=nature"
+                        <a href="index.html#products"
                         class="dropdown-item">自然生態與動物</a>
 
-                        <a href="products.html?category=culture"
+                        <a href="index.html#products"
                         class="dropdown-item">文化歷史與博物館</a>
 
-                        <a href="products.html?category=day-tour"
+                        <a href="index.html#products"
                         class="dropdown-item">一日遊與跨城市行程</a>
 
-                        <a href="products.html?category=transport"
+                        <a href="index.html#products"
                         class="dropdown-item">交通票券</a>
                     </div>
                 </div>
-                <a href="itinerary.html" class="nav-item nav-link">行程規劃</a>
-                <a href="news.html" class="nav-item nav-link">最新消息</a>
-                <div class="nav-item dropdown">
-                    <a href="services.html" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">旅遊服務</a>
-                    <div class="dropdown-menu m-0">
-                        <a href="services.html#entry" class="dropdown-item">入出境須知</a>
-                        <a href="services.html#information" class="dropdown-item">實用資訊</a>
-                        <a href="services.html#emergency" class="dropdown-item">緊急情況</a>
-                    </div>
-               </div>
-				<a href="message.html" class="nav-item nav-link">留言板</a>
-				<a href="member.html" class="nav-item nav-link">會員</a>
-                <a href="car.html" class="nav-item nav-link">購物車</a>
+            <a href="itinerary.html" class="nav-item nav-link">行程規劃</a>
+            <a href="index.html#news" class="nav-item nav-link">最新消息</a>
+            <a href="services.html" class="nav-item nav-link">旅遊服務</a>
+            <a href="index.html#message" class="nav-item nav-link">留言板</a>
+            <a href="member.html" class="nav-item nav-link">會員</a>
+            <a href="car.html" class="nav-item nav-link">購物車</a>
           </div>
         </div>
     </nav>
@@ -110,7 +99,6 @@
       <section class="planner">
         <div class="page-heading">
           <div>
-            <div class="eyebrow">PLAN YOUR ADVENTURE</div>
             <h1>行程規劃</h1>
             <p>把收藏的景點排進旅程，開始探索紐西蘭。</p>
           </div>
@@ -136,9 +124,10 @@
             <h3>每日行程</h3>
             <span id="dayHint">選擇日期查看當天安排</span>
           </div>
-          <button id="addDayBtn" class="button button-light">
-            ＋ 增加一天
-          </button>
+          <div class="day-actions">
+            <button id="removeDayBtn" class="button button-outline" type="button">－ 減少一天</button>
+            <button id="addDayBtn" class="button button-light" type="button">＋ 增加一天</button>
+          </div>
         </div>
         <div id="dayTabs" class="day-tabs"></div>
 
@@ -170,35 +159,34 @@
       <aside class="map-panel">
         <div class="map-top">
           <div>
-            <span class="eyebrow">YOUR ROUTE</span>
             <h3>行程地圖</h3>
           </div>
           <span class="map-live"><i></i> 地圖同步</span>
         </div>
         <div class="map-controls">
-          <button id="routeBtn" class="button button-primary route-button">
-            ⌁ 顯示行程路線</button
-          ><button id="fitMapBtn" class="map-icon-btn" title="顯示全部景點">
-            ⛶
-          </button>
+          <div class="map-action-row">
+            <button id="routeBtn" class="button button-primary route-button" type="button">⌁ 顯示開車路線</button>
+            <button id="fitMapBtn" class="map-icon-btn" type="button" title="顯示全部景點">⛶</button>
+          </div>
+          <p id="routeDuration" class="route-duration" aria-live="polite">依照景點順序規劃開車路線</p>
+          <button id="routeGoogleBtn" class="button button-outline route-google-btn" type="button" disabled>在 Google 地圖開啟 ↗</button>
         </div>
-        <div id="map"></div>
+        <div id="map" role="application" aria-label="Google 地圖行程規劃"></div>
         <div class="map-legend">
           <span><i class="legend-dot"></i> 行程景點</span
           ><span><i class="legend-line"></i> 景點路線</span>
         </div>
         <div class="map-footer">
-          <span id="mapCount">目前 0 個景點</span><span>© OpenStreetMap</span>
+          <span id="mapCount">目前 0 個景點</span><span>Google Maps</span>
         </div>
       </aside>
     </main>
 
     <!-- 新增 / 編輯行程 -->
-    <dialog id="tripDialog" class="modal">
+    <dialog id="tripDialog" class="planner-dialog">
       <form id="tripForm" method="dialog">
         <div class="modal-head">
           <div>
-            <span class="eyebrow">TRIP SETTINGS</span>
             <h2 id="tripDialogTitle">新增行程</h2>
           </div>
           <button type="button" class="close-btn" data-close="tripDialog">
@@ -242,7 +230,7 @@
     </dialog>
 
     <!-- 從收藏加入景點 -->
-    <dialog id="favoriteDialog" class="modal favorite-modal">
+    <dialog id="favoriteDialog" class="planner-dialog favorite-modal">
       <div class="modal-head">
         <div>
           <span class="eyebrow">MY FAVORITES</span>
@@ -281,7 +269,7 @@
     </dialog>
 
     <!-- JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/google-maps-config.js"></script>
     <script src="js/app.js"></script>
     <script src="js/navbar.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>

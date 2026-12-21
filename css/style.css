@@ -174,7 +174,7 @@ h6,
             rgba(24, 54, 40, 0.60),
             rgba(24, 54, 40, 0.08)
         ),
-        url("../img/hero.jpg") center center no-repeat;
+        url("../image/hero.webp") center center no-repeat;
     background-size: cover;
 }
 
@@ -254,18 +254,18 @@ h6,
     height: calc(100% - 45px);
     top: 135px;
     left: 0;
-    background: linear-gradient(rgba(43, 40, 37, .9), rgba(43, 40, 37, .9)), url(../img/service.jpg) center center no-repeat;
+    background: linear-gradient(rgba(43, 40, 37, .9), rgba(43, 40, 37, .9)), url(../image/service.jpg) center center no-repeat;
     background-size: cover;
     z-index: -1;
 }
 
 .contact::after {
-    background: linear-gradient(rgba(43, 40, 37, .5), rgba(43, 40, 37, .5)), url(../img/bg.jpg) center center no-repeat;
+    background: linear-gradient(rgba(43, 40, 37, .5), rgba(43, 40, 37, .5)), url(../image/bg.jpg) center center no-repeat;
     background-size: cover;
 }
 
 .bg-offer {
-    background: linear-gradient(rgba(43, 40, 37, .6), rgba(43, 40, 37, .6)), url(../img/Scity-Dunedin.webp) center center no-repeat;
+    background: linear-gradient(rgba(43, 40, 37, .6), rgba(43, 40, 37, .6)), url(../image/Dunedin.jpg) center center no-repeat;
     background-size: cover;
 }
 
@@ -288,7 +288,7 @@ h6,
 }
 
 .bg-img {
-    background: linear-gradient(rgba(43, 40, 37, .5), rgba(43, 40, 37, .5)), url(../img/bg.jpg) center center no-repeat;
+    background: linear-gradient(rgba(43, 40, 37, .5), rgba(43, 40, 37, .5)), url(../image/bg.jpg) center center no-repeat;
     background-size: cover;
 }
 
@@ -969,4 +969,9 @@ h6,
 /* 下拉選單展開時，主選單文字不變白色 */
 .navbar .nav-link.show {
     color: #4F8F4A !important;
+}
+
+/* 所有內頁統一背景顏色，首頁除外 */
+body:not(.home-page) {
+    background-color: #f8f7f0;
 }
