@@ -45,7 +45,17 @@ WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE attraction_key='wellington-cab
 INSERT INTO attractions (attraction_key,name,city,description,image,latitude,longitude)
 SELECT 'sky-tower','Sky Tower','Auckland','從高空觀景台俯瞰奧克蘭市區','https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=900',-36.8485000,174.7622000
 WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE attraction_key='sky-tower');
-\nALTER TABLE products ADD COLUMN IF NOT EXISTS experience_date DATE NULL;
+\nCREATE TABLE IF NOT EXISTS member_favorites (
+  favorite_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  member_id INT UNSIGNED NOT NULL,
+  item_type ENUM('attraction','product') NOT NULL,
+  item_key VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_member_favorites (member_id,item_type,item_key),
+  INDEX idx_member_favorites_member (member_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS experience_date DATE NULL;
 
 -- 舊版 itinerary_items / itineraries 保留不動，新的會員行程使用獨立資料表。
 CREATE TABLE IF NOT EXISTS trips (
