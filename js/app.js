@@ -29,7 +29,21 @@ async function reloadData(){
  const [a,t,f]=await Promise.all([api("php/attractions.php"),api("php/trips.php"),api("php/favorites.php")]);
  attractions=a.items.map(x=>({...x,attraction_id:Number(x.attraction_id),latitude:Number(x.latitude),longitude:Number(x.longitude)}));favoriteAttractions=f.items.filter(x=>x.item_type==="attraction"&&x.attraction_id).map(x=>({...x,attraction_id:Number(x.attraction_id),latitude:Number(x.latitude),longitude:Number(x.longitude)}));
  normalizeTrips(t);
- if(!trips.length){const start=makeTrip("南島探索之旅",dateISO(today),5);trips=[start];currentTripId=null;await syncTrip();}
+ if(!trips.length){
+   let legacy=[];try{legacy=JSON.parse(localStorage.getItem("kiwiTrailsTrips")||"[]");}catch{}
+   const legacyNames={1:"Skyline Queenstown",2:"Queenstown Gardens",3:"Christchurch Gondola",4:"Shamarra Alpacas",5:"Te Anau Glowworm Caves",6:"Milford Sound",7:"Hobbiton Movie Set",8:"Waitomo Glowworm Caves",9:"Wellington Cable Car",10:"Sky Tower"};
+   if(Array.isArray(legacy)&&legacy.length){
+     for(const old of legacy){
+       const start=old.startDate||dateISO(today),days=Array.isArray(old.days)&&old.days.length?old.days.length:5;
+       const trip=makeTrip(old.name||"匯入的舊行程",start,days);
+       trip.days.forEach((day,i)=>{const oldDay=old.days?.[i];day.items=(oldDay?.items||[]).map(item=>{const name=legacyNames[Number(item.favoriteId)];const a=attractions.find(x=>x.name===name);return a?{id:crypto.randomUUID(),attractionId:a.attraction_id}:null;}).filter(Boolean);});
+       trips.push(trip);currentTripId=null;await syncTrip();
+     }
+     localStorage.removeItem("kiwiTrailsTrips");
+   }else{
+     const start=makeTrip("南島探索之旅",dateISO(today),5);trips=[start];currentTripId=null;await syncTrip();
+   }
+ }
  currentTripId=currentTripId??trips[0]?.id;render();
 }
 function showMapMessage(message){const box=$("map");if(box)box.innerHTML='<div class="map-message">'+esc(message)+'</div>';}
