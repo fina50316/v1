@@ -1,5 +1,5 @@
 // 首頁商品與景點資料庫卡片、資訊視窗及會員收藏。
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", async () => {\n const $=id=>document.getElementById(id);
  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const post=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(data)});const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||"操作失敗");return j;};
  const modal=document.createElement("div");modal.className="catalog-modal";modal.id="catalogModal";modal.innerHTML='<div class="catalog-modal-backdrop" data-close-modal></div><section class="catalog-modal-card" role="dialog" aria-modal="true"><button class="catalog-close" data-close-modal aria-label="關閉">×</button><div id="catalogModalBody"></div></section>';document.body.append(modal);
