@@ -15,7 +15,7 @@ function makeTrip(name,start,days,id=null){return{id:id??null,name,startDate:sta
 function normalizeTrips(data){
  const byId=new Map();
  data.trips.forEach(t=>byId.set(Number(t.trip_id),makeTrip(t.trip_name,t.start_date,Number(t.days),Number(t.trip_id))));
- data.items.forEach(row=>{const trip=byId.get(Number(row.trip_id));if(!trip)return;const day=trip.days[Number(row.day_number)-1];if(!day)return;day.items.push({id:String(row.itinerary_item_id),attractionId:Number(row.attraction_id)});});
+ data.items.forEach(row=>{const trip=byId.get(Number(row.trip_id));if(!trip)return;const day=trip.days[Number(row.day_number)-1];if(!day)return;day.items.push({id:String(row.trip_attraction_id),attractionId:Number(row.attraction_id)});});
  trips=[...byId.values()];
 }
 async function syncTrip(){
