@@ -148,3 +148,16 @@
     });
 
 })();
+
+// 加入購物車（展示版）；金額請在資料庫 products.price 設定後同步更新。
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".add-to-cart").forEach(button => button.addEventListener("click", () => {
+    const dateInput = button.closest(".product-item")?.querySelector('input[type="date"]');
+    if (dateInput && !dateInput.value) { alert("請先選擇體驗日期。"); dateInput.focus(); return; }
+    let cart=[]; try { cart=JSON.parse(localStorage.getItem("kiwiCart")||"[]"); } catch {}
+    cart.push({productId:Number(button.dataset.productId),name:button.dataset.name,city:button.dataset.city,category:button.dataset.category,price:Number(button.dataset.price||0),quantity:1,image:button.dataset.image,experienceDate:dateInput?.value||""});
+    localStorage.setItem("kiwiCart",JSON.stringify(cart));
+    button.textContent="已加入購物車";
+    setTimeout(()=>button.textContent="加入購物車",1400);
+  }));
+});
