@@ -91,10 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   }[c]));
   const money = value => "NT$ " + Number(value || 0).toLocaleString("zh-TW");
-  const todayISO = () => {
-    const now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  };
   const getQuantity = item => Math.min(99, Math.max(1, parseInt(item.quantity, 10) || 1));
 
   const updateTotals = cart => {
@@ -105,7 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const render = () => {
     const cart = readCart();
-    const today = todayISO();
 
     if (!cart.length) {
       cartList.innerHTML = '<p class="empty-state">購物車目前是空的，先去探索旅遊商品吧！</p>';
@@ -121,10 +116,6 @@ document.addEventListener("DOMContentLoaded", () => {
           <h4>${safe(item.name || "旅遊商品")}</h4>
           <p>${safe(item.city || "")}</p>
           <div class="cart-item-controls">
-            <label class="cart-date-control">
-              <span>體驗日期</span>
-              <input type="date" data-cart-date="${index}" min="${today}" value="${safe(item.experienceDate || "")}" aria-label="修改體驗日期">
-            </label>
             <div class="cart-quantity-control">
               <span class="cart-control-label">數量</span>
               <button type="button" data-quantity-change="-1" data-cart-index="${index}" aria-label="減少數量">−</button>
@@ -197,12 +188,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const feedback = document.getElementById("cartFeedback");
     if (!cart.length) {
       feedback.textContent = "購物車目前沒有商品。";
-      return;
-    }
-    const missingDate = cart.some(item => !item.experienceDate);
-    if (missingDate) {
-      feedback.textContent = "請先為每項商品選擇體驗日期。";
-      cartList.querySelector('[data-cart-date]:invalid, [data-cart-date][value=""]')?.focus();
       return;
     }
     try {
