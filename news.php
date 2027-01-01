@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/php/database.php';
+$id=(int)($_GET['id']??0);
+$stmt=$pdo->prepare('SELECT title,category,summary,content,published_at FROM news WHERE news_id=? AND is_published=1 LIMIT 1');
+$stmt->execute([$id]);$news=$stmt->fetch();
+?><!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最新消息｜KIWI TRAILS</title><link href="css/bootstrap.min.css" rel="stylesheet"><link href="css/style.css" rel="stylesheet"><link href="css/pages.css" rel="stylesheet"></head><body><main class="page-section"><div class="container"><article class="content-card"><?php if($news): ?><p><?=htmlspecialchars($news['category'],ENT_QUOTES,'UTF-8')?> ・ <?=htmlspecialchars($news['published_at'],ENT_QUOTES,'UTF-8')?></p><h1><?=htmlspecialchars($news['title'],ENT_QUOTES,'UTF-8')?></h1><?php if($news['summary']): ?><p><?=nl2br(htmlspecialchars($news['summary'],ENT_QUOTES,'UTF-8'))?></p><?php endif; ?><div><?=nl2br(htmlspecialchars($news['content'],ENT_QUOTES,'UTF-8'))?></div><?php else: ?><h1>找不到這則消息</h1><p>消息可能已下架或不存在。</p><?php endif; ?><a href="index.php#news">返回最新消息</a></article></div></main></body></html>
