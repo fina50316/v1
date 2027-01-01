@@ -160,20 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   cartList.addEventListener("change", event => {
-    const dateInput = event.target.closest("[data-cart-date]");
-    if (dateInput) {
-      const cart = readCart();
-      const index = Number(dateInput.dataset.cartDate);
-      if (!cart[index]) return;
-      if (dateInput.value && dateInput.value < todayISO()) {
-        dateInput.value = cart[index].experienceDate || "";
-        return;
-      }
-      cart[index].experienceDate = dateInput.value;
-      saveCartData(cart);
-      return;
-    }
-
     const quantityInput = event.target.closest("[data-cart-quantity]");
     if (quantityInput) commitQuantity(Number(quantityInput.dataset.cartQuantity), quantityInput.value);
   });
